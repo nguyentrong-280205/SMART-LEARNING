@@ -160,8 +160,10 @@
             <div>
                 <x-input-label value="Xem trước" />
                 <div class="rounded-lg border border-ink/10 bg-paper/60 h-[152px] flex items-center justify-center overflow-hidden">
-                    <img id="preview" src="" class="hidden w-full h-full object-cover">
-                    <span id="previewPlaceholder" class="text-xs text-ink/30 font-mono">Chưa có ảnh</span>
+                    <img id="preview"
+                         src="{{ isset($subject) && $subject->thumbnail ? asset('storage/'.$subject->thumbnail) : '' }}"
+                         class="{{ isset($subject) && $subject->thumbnail ? '' : 'hidden' }} w-full h-full object-cover">
+                    <span id="previewPlaceholder" class="{{ isset($subject) && $subject->thumbnail ? 'hidden' : '' }} text-xs text-ink/30 font-mono">Chưa có ảnh</span>
                 </div>
             </div>
         </div>
@@ -170,15 +172,15 @@
             <x-input-label value="Cấp độ" />
             <div class="flex flex-wrap gap-3">
                 <label class="cursor-pointer">
-                    <input type="radio" name="level" value="beginner" checked class="sr-only peer">
+                    <input type="radio" name="level" value="beginner" {{ old('level', $subject->level ?? 'beginner') === 'beginner' ? 'checked' : '' }} class="sr-only peer">
                     <span class="chip chip-teal">Beginner</span>
                 </label>
                 <label class="cursor-pointer">
-                    <input type="radio" name="level" value="intermediate" class="sr-only peer">
+                    <input type="radio" name="level" value="intermediate" {{ old('level', $subject->level ?? '') === 'intermediate' ? 'checked' : '' }} class="sr-only peer">
                     <span class="chip chip-teal">Intermediate</span>
                 </label>
                 <label class="cursor-pointer">
-                    <input type="radio" name="level" value="advanced" class="sr-only peer">
+                    <input type="radio" name="level" value="advanced" {{ old('level', $subject->level ?? '') === 'advanced' ? 'checked' : '' }} class="sr-only peer">
                     <span class="chip chip-teal">Advanced</span>
                 </label>
             </div>
@@ -188,11 +190,11 @@
             <x-input-label value="Trạng thái" />
             <div class="flex flex-wrap gap-3">
                 <label class="cursor-pointer">
-                    <input type="radio" name="status" value="draft" checked class="sr-only peer">
+                    <input type="radio" name="status" value="draft" {{ old('status', $subject->status ?? 'draft') === 'draft' ? 'checked' : '' }} class="sr-only peer">
                     <span class="chip chip-amber">Draft</span>
                 </label>
                 <label class="cursor-pointer">
-                    <input type="radio" name="status" value="published" class="sr-only peer">
+                    <input type="radio" name="status" value="published" {{ old('status', $subject->status ?? '') === 'published' ? 'checked' : '' }} class="sr-only peer">
                     <span class="chip chip-amber">Published</span>
                 </label>
             </div>

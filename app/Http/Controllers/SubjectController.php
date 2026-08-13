@@ -13,35 +13,26 @@ use Illuminate\Validation\Rule;
 class SubjectController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Danh sách môn học (có tìm kiếm, lọc theo level/status, phân trang).
      */
     public function index(Request $request)
     {
-        //search
         $query = Subject::query()->with('teacher');
 
         if ($request->filled('search')) {
-
-            $query->where(function ($q) use ($request) {
-
-                $q->where('title', 'like', '%' . $request->search . '%')
-                ->orWhere('description', 'like', '%' . $request->search . '%');
-
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', '%' . $search . '%')
+                  ->orWhere('description', 'like', '%' . $search . '%');
             });
-
         }
-         // Filter Level
+
         if ($request->filled('level')) {
-
             $query->where('level', $request->level);
-
         }
 
-        // Filter Status
         if ($request->filled('status')) {
-
             $query->where('status', $request->status);
-
         }
 
         $subjects = $query
@@ -53,7 +44,7 @@ class SubjectController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Form tạo môn học mới.
      */
     public function create()
     {
@@ -63,28 +54,26 @@ class SubjectController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Lưu môn học mới.
      */
     public function store(StoreSubjectRequest $request)
     {
         $this->authorize('create', Subject::class);
-        $thumbnailPath = null;
 
-        // Upload ảnh
+        $thumbnailPath = null;
         if ($request->hasFile('thumbnail')) {
             $thumbnailPath = $request->file('thumbnail')
                 ->store('subjects', 'public');
         }
 
-        // Lưu dữ liệu
         Subject::create([
-            'teacher_id' => Auth::id(),
-            'title' => $request->title,
-            'slug' => Str::slug($request->title),
+            'teacher_id'  => Auth::id(),
+            'title'       => $request->title,
+            'slug'        => Str::slug($request->title),
             'description' => $request->description,
-            'thumbnail' => $thumbnailPath,
-            'level' => $request->level,
-            'status' => $request->status,
+            'thumbnail'   => $thumbnailPath,
+            'level'       => $request->level,
+            'status'      => $request->status,
         ]);
 
         return redirect()
@@ -93,90 +82,64 @@ class SubjectController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Xem chi tiết môn học và danh sách bài học thuộc môn.
      */
-    public function show(string $id)
+    public function show(Subject $subject)
     {
-        //
+        $this->authorize('view', $subject);
+
+        $subject->load(['teacher', 'lessons' => function ($q) {
+            $q->latest();
+        }]);
+
+        return view('subjects.show', compact('subject'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Form chỉnh sửa môn học.
      */
     public function edit(Subject $subject)
     {
         $this->authorize('update', $subject);
+
         return view('subjects.edit', compact('subject'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Cập nhật thông tin môn học.
      */
-    
-
     public function update(Request $request, Subject $subject)
     {
         $this->authorize('update', $subject);
-        $request->validate([
 
+        $request->validate([
             'title' => [
                 'required',
+                'string',
                 'max:255',
+                Rule::unique('subjects', 'title')->ignore($subject->id),
             ],
-
-            'description' => [
-                'nullable',
-            ],
-
-            'thumbnail' => [
-                'nullable',
-                'image',
-                'max:2048',
-            ],
-
-            'level' => [
-                Rule::in([
-                    'beginner',
-                    'intermediate',
-                    'advanced',
-                ]),
-            ],
-
-            'status' => [
-                Rule::in([
-                    'draft',
-                    'published',
-                ]),
-            ],
-
+            'description' => ['nullable', 'string'],
+            'thumbnail'   => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'level'       => ['required', Rule::in(['beginner', 'intermediate', 'advanced'])],
+            'status'      => ['required', Rule::in(['draft', 'published'])],
         ]);
 
         $data = [
-
-            'title' => $request->title,
-
-            'slug' => Str::slug($request->title),
-
+            'title'       => $request->title,
+            'slug'        => Str::slug($request->title),
             'description' => $request->description,
-
-            'level' => $request->level,
-
-            'status' => $request->status,
-
+            'level'       => $request->level,
+            'status'      => $request->status,
         ];
 
-        // Upload ảnh mới
+        // Upload ảnh mới nếu có
         if ($request->hasFile('thumbnail')) {
-
-            // Xóa ảnh cũ
             if ($subject->thumbnail) {
-
                 Storage::disk('public')->delete($subject->thumbnail);
-
             }
 
-            $data['thumbnail'] = $request
-                ->file('thumbnail')
+            $data['thumbnail'] = $request->file('thumbnail')
                 ->store('subjects', 'public');
         }
 
@@ -188,11 +151,12 @@ class SubjectController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Xóa môn học.
      */
     public function destroy(Subject $subject)
     {
         $this->authorize('delete', $subject);
+
         if ($subject->thumbnail) {
             Storage::disk('public')->delete($subject->thumbnail);
         }

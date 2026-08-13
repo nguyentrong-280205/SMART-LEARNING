@@ -22,3 +22,11 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Temporary files & documentation scripts
+*.docx
+~$*
+doc_text.txt
+docx_unpacked/
+temp_docx/
+

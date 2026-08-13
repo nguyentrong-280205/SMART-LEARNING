@@ -1,287 +1,137 @@
 <x-app-layout>
-
     <x-slot name="header">
-
-        <div>
-            <h2 class="text-2xl font-bold">
-                Thêm nội dung bài học
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-500">
-                Bài học: {{ $lesson->title }}
-            </p>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <a href="{{ route('lessons.show', $lesson) }}" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 mb-1">
+                    ← Quay lại bài học: {{ $lesson->title }}
+                </a>
+                <h2 class="text-2xl font-bold text-slate-800 dark:text-slate-100">
+                    Thêm nội dung bài học
+                </h2>
+            </div>
         </div>
-
     </x-slot>
 
-
     <div class="py-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-        <div class="max-w-5xl mx-auto px-4">
-
-            {{-- THÔNG BÁO LỖI --}}
-
+            {{-- Thông báo lỗi --}}
             @if ($errors->any())
-
-                <div class="mb-6 rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
-
-                    <p class="font-semibold mb-2">
-                        Có lỗi xảy ra:
-                    </p>
-
-                    <ul class="list-disc list-inside text-sm">
-
+                <div class="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-rose-800 dark:bg-rose-900/30 dark:border-rose-800 dark:text-rose-300">
+                    <p class="font-bold text-sm mb-2">Đã có lỗi xảy ra:</p>
+                    <ul class="list-disc list-inside text-sm space-y-1">
                         @foreach ($errors->all() as $error)
-
                             <li>{{ $error }}</li>
-
                         @endforeach
-
                     </ul>
-
                 </div>
-
             @endif
 
-
-            {{-- THÔNG TIN LESSON --}}
-
-            <div class="mb-8 rounded-2xl border border-ink/10 bg-white shadow-sm p-8">
-
-                <div class="flex items-center gap-3 mb-4">
-
-                    <span
-                        class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-mono text-xs">
-                        01
-                    </span>
-
-                    <h3 class="text-lg font-semibold">
-                        Thông tin bài học
-                    </h3>
-
-                </div>
-
-                <h4 class="text-xl font-semibold text-gray-800">
-                    {{ $lesson->title }}
-                </h4>
-
-                @if($lesson->description)
-
-                    <p class="mt-3 text-gray-600">
-                        {{ $lesson->description }}
-                    </p>
-
-                @endif
-
-            </div>
-
-
-            {{-- FORM NỘI DUNG --}}
-
-            <form
-                action="{{ route('lessons.contents.store', $lesson) }}"
-                method="POST"
-                enctype="multipart/form-data"
-                class="space-y-8">
-
+            {{-- Form nội dung --}}
+            <form action="{{ route('lessons.contents.store', $lesson) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
 
-
-                {{-- TEXT --}}
-
-                <div class="rounded-2xl border border-ink/10 bg-white shadow-sm p-8">
-
-                    <div class="flex items-center gap-3 mb-6">
-
-                        <span
-                            class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center font-mono text-xs">
-                            02
+                {{-- Khối Văn bản --}}
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 dark:border-slate-700/60 pb-4">
+                        <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300 font-bold text-xs flex items-center justify-center">
+                            1
                         </span>
-
-                        <h3 class="text-lg font-semibold">
-                            Nội dung văn bản
-                        </h3>
-
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-white">Nội dung văn bản</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Đoạn text mô tả, kiến thức, lý thuyết cho bài học</p>
+                        </div>
                     </div>
-
 
                     <div>
-
-                        <x-input-label
-                            for="content"
-                            value="Nội dung bài học" />
-
-                        <textarea
-                            id="content"
-                            name="content"
-                            rows="12"
-                            class="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-base shadow-sm focus:border-teal-500 focus:ring-2 focus:ring-teal-500"
-                            placeholder="Nhập nội dung bài học...">{{ old('content') }}</textarea>
-
-                        <x-input-error
-                            :messages="$errors->get('content')"
-                            class="mt-2" />
-
+                        <textarea id="content" name="content" rows="12"
+                                  class="mt-1 block w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                  placeholder="Nhập nội dung bài học...">{{ old('content') }}</textarea>
+                        <x-input-error :messages="$errors->get('content')" class="mt-2" />
                     </div>
-
                 </div>
 
-
-                {{-- HÌNH ẢNH --}}
-
-                <div class="rounded-2xl border border-ink/10 bg-white shadow-sm p-8">
-
-                    <div class="flex items-center gap-3 mb-6">
-
-                        <span
-                            class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-mono text-xs">
-                            03
+                {{-- Khối Hình ảnh --}}
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 dark:border-slate-700/60 pb-4">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300 font-bold text-xs flex items-center justify-center">
+                            2
                         </span>
-
-                        <h3 class="text-lg font-semibold">
-                            Hình ảnh
-                        </h3>
-
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-white">Hình ảnh minh họa</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Ảnh kèm theo cho nội dung này</p>
+                        </div>
                     </div>
-
 
                     <div>
-
-                        <x-input-label
-                            for="image"
-                            value="Hình ảnh minh họa" />
-
-                        <input
-                            id="image"
-                            type="file"
-                            name="image"
-                            accept="image/*"
-                            class="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-4 py-3">
-
-                        <p class="mt-2 text-xs text-gray-500">
-                            PNG, JPG, JPEG — tối đa 2MB.
-                        </p>
-
-                        <x-input-error
-                            :messages="$errors->get('image')"
-                            class="mt-2" />
-
+                        <input id="image" type="file" name="image" accept="image/*"
+                               class="mt-1 block w-full text-sm text-slate-500 dark:text-slate-400
+                                      file:mr-4 file:py-2.5 file:px-4
+                                      file:rounded-lg file:border-0
+                                      file:text-sm file:font-semibold
+                                      file:bg-indigo-50 file:text-indigo-700
+                                      hover:file:bg-indigo-100
+                                      dark:file:bg-indigo-900/30 dark:file:text-indigo-400 dark:hover:file:bg-indigo-900/50
+                                      border border-slate-300 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-900 shadow-sm">
+                        <p class="mt-2 text-xs text-slate-500">Định dạng hỗ trợ: PNG, JPG, JPEG. Dung lượng tối đa: 2MB.</p>
+                        <x-input-error :messages="$errors->get('image')" class="mt-2" />
                     </div>
-
                 </div>
 
-
-                {{-- VIDEO --}}
-
-                <div class="rounded-2xl border border-ink/10 bg-white shadow-sm p-8">
-
-                    <div class="flex items-center gap-3 mb-6">
-
-                        <span
-                            class="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center font-mono text-xs">
-                            04
+                {{-- Khối Video --}}
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 dark:border-slate-700/60 pb-4">
+                        <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-900 dark:text-rose-300 font-bold text-xs flex items-center justify-center">
+                            3
                         </span>
-
-                        <h3 class="text-lg font-semibold">
-                            Video
-                        </h3>
-
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-white">Video bài giảng</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Đường dẫn video trực tuyến (ví dụ: YouTube)</p>
+                        </div>
                     </div>
-
 
                     <div>
-
-                        <x-input-label
-                            for="video_url"
-                            value="Link video" />
-
-                        <input
-                            id="video_url"
-                            type="url"
-                            name="video_url"
-                            value="{{ old('video_url') }}"
-                            placeholder="https://www.youtube.com/watch?v=..."
-                            class="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-4 py-3">
-
-                        <p class="mt-2 text-xs text-gray-500">
-                            Có thể sử dụng link YouTube hoặc video trực tuyến.
-                        </p>
-
-                        <x-input-error
-                            :messages="$errors->get('video_url')"
-                            class="mt-2" />
-
+                        <input id="video_url" type="url" name="video_url" value="{{ old('video_url') }}"
+                               placeholder="https://www.youtube.com/watch?v=..."
+                               class="mt-1 block w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        <p class="mt-2 text-xs text-slate-500">Nên sử dụng link từ YouTube để hỗ trợ phát trực tiếp trên trang.</p>
+                        <x-input-error :messages="$errors->get('video_url')" class="mt-2" />
                     </div>
-
                 </div>
 
-
-                {{-- THỨ TỰ --}}
-
-                <div class="rounded-2xl border border-ink/10 bg-white shadow-sm p-8">
-
-                    <div class="flex items-center gap-3 mb-6">
-
-                        <span
-                            class="w-8 h-8 rounded-full bg-gray-600 text-white flex items-center justify-center font-mono text-xs">
-                            05
+                {{-- Khối Thứ tự --}}
+                <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm p-6 sm:p-8">
+                    <div class="flex items-center gap-3 mb-6 border-b border-slate-100 dark:border-slate-700/60 pb-4">
+                        <span class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center">
+                            4
                         </span>
-
-                        <h3 class="text-lg font-semibold">
-                            Thứ tự nội dung
-                        </h3>
-
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 dark:text-white">Vị trí sắp xếp</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Thứ tự hiển thị nội dung này trong bài học</p>
+                        </div>
                     </div>
 
-
-                    <x-input-label
-                        for="order"
-                        value="Thứ tự" />
-
-                    <input
-                        id="order"
-                        type="number"
-                        name="order"
-                        min="0"
-                        value="{{ old('order', 0) }}"
-                        class="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-4 py-3">
-
-                    <p class="mt-2 text-xs text-gray-500">
-                        Số càng nhỏ thì nội dung càng xuất hiện trước.
-                    </p>
-
-                    <x-input-error
-                        :messages="$errors->get('order')"
-                        class="mt-2" />
-
+                    <div>
+                        <input id="order" type="number" name="order" min="0" value="{{ old('order', 0) }}"
+                               class="mt-1 block w-full max-w-xs rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm">
+                        <p class="mt-2 text-xs text-slate-500">Số càng nhỏ thì khối nội dung này càng hiển thị lên trên.</p>
+                        <x-input-error :messages="$errors->get('order')" class="mt-2" />
+                    </div>
                 </div>
 
-
-                {{-- BUTTON --}}
-
-                <div class="flex justify-end gap-4 pt-2">
-
-                    <a
-                        href="{{ route('lessons.show', $lesson) }}"
-                        class="px-6 py-3 rounded-lg border border-gray-300 bg-white font-medium hover:bg-gray-50 transition">
-
-                        Quay lại bài học
-
+                {{-- Nút Lưu --}}
+                <div class="flex items-center justify-end gap-3 pt-4">
+                    <a href="{{ route('lessons.show', $lesson) }}"
+                       class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm text-sm">
+                        Hủy bỏ
                     </a>
-
-
-                    <x-primary-button type="submit">
-
+                    <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition shadow-sm text-sm">
                         Lưu nội dung
-
-                    </x-primary-button>
-
+                    </button>
                 </div>
-
             </form>
 
         </div>
-
     </div>
-
 </x-app-layout>

@@ -16,11 +16,20 @@ class LessonPolicy
     }
 
     /**
-     * Ai đăng nhập cũng được xem Lesson.
+     * Admin/Teacher xem tự do.
+     * Student phải có enrollment đã duyệt.
      */
     public function view(User $user, Lesson $lesson): bool
     {
-        return true;
+        if ($user->isAdmin() || $user->isTeacher()) {
+            return true;
+        }
+
+        // Student kiểm tra enrollment
+        return $user->enrollments()
+            ->where('subject_id', $lesson->subject_id)
+            ->where('status', 'approved')
+            ->exists();
     }
 
     /**

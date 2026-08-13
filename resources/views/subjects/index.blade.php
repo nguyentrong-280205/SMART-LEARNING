@@ -160,118 +160,76 @@
                                 </td>
 
                                 <td class="px-5 py-4 font-semibold">
-
-                                    {{ $subject->title }}
-
+                                    <a href="{{ route('subjects.show', $subject) }}" class="text-indigo-600 dark:text-indigo-400 hover:underline">
+                                        {{ $subject->title }}
+                                    </a>
                                 </td>
 
                                 <td class="px-5 py-4">
-
                                     @switch($subject->level)
-
                                         @case('beginner')
-
                                             <span class="rounded-full bg-green-100 px-3 py-1 text-sm text-green-700">
-
                                                 Beginner
-
                                             </span>
-
                                             @break
-
                                         @case('intermediate')
-
                                             <span class="rounded-full bg-yellow-100 px-3 py-1 text-sm text-yellow-700">
-
                                                 Intermediate
-
                                             </span>
-
                                             @break
-
                                         @default
-
                                             <span class="rounded-full bg-red-100 px-3 py-1 text-sm text-red-700">
-
                                                 Advanced
-
                                             </span>
-
                                     @endswitch
-
                                 </td>
 
                                 <td class="px-5 py-4">
-
                                     @if($subject->status == 'published')
-
                                         <span class="rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700">
-
                                             Published
-
                                         </span>
-
                                     @else
-
                                         <span class="rounded-full bg-gray-200 px-3 py-1 text-sm text-gray-700">
-
                                             Draft
-
                                         </span>
-
                                     @endif
-
                                 </td>
 
                                 <td class="px-5 py-4">
-
                                     {{ $subject->teacher->name }}
-
                                 </td>
 
                                 <td class="px-5 py-4">
-
                                     <div class="flex justify-center gap-2">
-
-                                    {{-- Teacher/Admin được sửa nếu Policy cho phép --}}
-                                    @can('update', $subject)
-
-                                        <a
-                                            href="{{ route('subjects.edit', $subject) }}"
-                                            class="rounded-lg bg-yellow-500 px-4 py-2 text-white hover:bg-yellow-600">
-
-                                            ✏️
-
+                                        {{-- Xem chi tiết --}}
+                                        <a href="{{ route('subjects.show', $subject) }}"
+                                           class="rounded-lg bg-indigo-600 px-3 py-2 text-white hover:bg-indigo-700" title="Xem chi tiết">
+                                            👁️
                                         </a>
 
-                                    @endcan
+                                        {{-- Teacher/Admin được sửa nếu Policy cho phép --}}
+                                        @can('update', $subject)
+                                            <a href="{{ route('subjects.edit', $subject) }}"
+                                               class="rounded-lg bg-yellow-500 px-3 py-2 text-white hover:bg-yellow-600" title="Chỉnh sửa">
+                                                ✏️
+                                            </a>
+                                        @endcan
 
-
-                                    {{-- Teacher/Admin được xóa nếu Policy cho phép --}}
-                                    @can('delete', $subject)
-
-                                        <form
-                                            action="{{ route('subjects.destroy', $subject) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Bạn có chắc muốn xóa môn học này không?')">
-
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button
-                                                type="submit"
-                                                class="rounded-lg bg-red-600 px-4 py-2 text-white hover:bg-red-700">
-
-                                                🗑️
-
-                                            </button>
-
-                                        </form>
-
-                                    @endcan
-
-                                </div>
-
+                                        {{-- Teacher/Admin được xóa nếu Policy cho phép --}}
+                                        @can('delete', $subject)
+                                            <form action="{{ route('subjects.destroy', $subject) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Bạn có chắc muốn xóa môn học này không?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="rounded-lg bg-red-600 px-3 py-2 text-white hover:bg-red-700" title="Xóa">
+                                                    🗑️
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    </div>
                                 </td>
 
                             </tr>

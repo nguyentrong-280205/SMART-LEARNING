@@ -49,7 +49,7 @@
                     method="GET"
                 >
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
 
                         <input
                             type="text"
@@ -58,6 +58,21 @@
                             placeholder="🔍 Tìm bài học..."
                             class="rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500"
                         >
+
+                        <select
+                            name="subject_id"
+                            class="rounded-lg border-gray-300 focus:ring-indigo-500 focus:border-indigo-500"
+                        >
+                            <option value="">Tất cả môn học</option>
+                            @foreach($subjects as $subj)
+                                <option
+                                    value="{{ $subj->id }}"
+                                    {{ request('subject_id') == $subj->id ? 'selected' : '' }}
+                                >
+                                    {{ Str::limit($subj->title, 30) }}
+                                </option>
+                            @endforeach
+                        </select>
 
                         <select
                             name="status"
